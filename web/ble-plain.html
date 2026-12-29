@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>MyPowerLink Wi-Fi Energy Meter Setup</title>
+<link rel="icon" href="data:,">
+<style>:root {
+  --bg: #f4f6f9; --card: #fff; --line: #dde3ec; --text: #17202e; --muted: #64728a;
+  --accent: #2457d6; --accent-soft: #eaf0ff; --ok: #11794b; --bad: #b42318; --warn: #8a5800;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f141c; --card: #171e29; --line: #2a3545; --text: #e7ecf4; --muted: #95a3b8;
+    --accent: #7aa2ff; --accent-soft: #1d2a47; --ok: #4fd39b; --bad: #ff8a80; --warn: #f0c36a;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 16px 14px 48px; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+h1 { font-size: 1.3rem; margin: 0; }
+header p { margin: 4px 0 0; color: var(--muted); font-size: .85rem; }
+a { color: var(--accent); }
+.card, details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+h2, summary { font-size: 1rem; font-weight: 650; margin: 0 0 8px; }
+summary { cursor: pointer; margin: 0; }
+details[open] summary { margin-bottom: 8px; }
+label { display: block; font-size: .82rem; color: var(--muted); margin: 10px 0 4px; }
+label.check { display: flex; gap: 8px; align-items: flex-start; color: var(--text); }
+label.check input { margin-top: 3px; accent-color: var(--accent); }
+input:not([type=checkbox]), select, textarea { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--text); font: inherit; }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+button { font: inherit; min-height: 42px; padding: 8px 14px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; flex: 1 1 140px; }
+button:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.1); }
+button.danger { color: var(--bad); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.hint { color: var(--muted); font-size: .8rem; margin: 8px 0 0; }
+.muted { color: var(--muted); }
+.ok { color: var(--ok); }
+.bad { color: var(--bad); }
+.notice { position: sticky; top: 8px; z-index: 5; margin-bottom: 12px; padding: 11px 14px; border-radius: 11px; border: 1px solid var(--line); background: var(--accent-soft); overflow-wrap: anywhere; }
+.notice.ok { border-color: var(--ok); }
+.notice.bad { border-color: var(--bad); }
+.notice.warn { border-color: var(--warn); color: var(--warn); }
+.notice a { color: var(--accent); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+dt { color: var(--muted); }
+dd { margin: 0; overflow-wrap: anywhere; }
+.wifi-item { width: 100%; flex: none; display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; text-align: left; }
+.pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .82rem; color: var(--muted); margin-top: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: .86rem; margin-top: 8px; }
+td { padding: 6px 4px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+#log { max-height: 280px; overflow: auto; font: .74rem/1.5 ui-monospace, Consolas, monospace; border: 1px solid var(--line); border-radius: 9px; padding: 8px; margin-top: 10px; overflow-wrap: anywhere; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 data-t="appTitle"></h1>
+      <p data-t="subPlain"></p>
+      <p><a href="index.html" data-t="switchPage"></a></p>
+    </div>
+  </header>
+  <div id="notice" class="notice" role="status" hidden></div>
+
+  <section class="card">
+    <h2 data-t="hConnect"></h2>
+    <label for="blePass" data-t="lblBlePass"></label>
+    <input id="blePass" type="password" autocomplete="off" data-ph="phBlePass">
+    <label class="check"><input id="showAll" type="checkbox" ><span data-t="lblShowAll"></span></label>
+    <label class="check"><input id="autoRe" type="checkbox" checked><span data-t="lblAutoRe"></span></label>
+    <div class="row">
+      <button id="btnConnect" class="primary" type="button" data-t="btnConnect"></button>
+      <button id="btnDisconnect" type="button" data-t="btnDisconnect"></button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-t="hStatus"></h2>
+    <dl>
+      <dt data-t="sName"></dt><dd id="sName"></dd>
+      <dt data-t="sSn"></dt><dd id="sSn"></dd>
+      <dt data-t="sBle"></dt><dd id="sBle"></dd>
+      <dt data-t="sWifi"></dt><dd id="sWifi"></dd>
+      <dt data-t="sFeat"></dt><dd id="sFeat"></dd>
+    </dl>
+    <div class="row"><button id="btnRefresh" type="button" data-need data-t="btnRefresh"></button></div>
+  </section>
+
+  <section class="card" id="cardWifi">
+    <h2 data-t="hWifi"></h2>
+    <p class="hint" data-t="hintWifi"></p>
+    <div class="row"><button id="btnScan" type="button" data-need data-t="btnScan"></button></div>
+    <div id="wifiList"></div>
+    <label for="ssid" data-t="lblSsid"></label>
+    <input id="ssid" autocomplete="off">
+    <label for="wifiPass" data-t="lblWifiPass"></label>
+    <input id="wifiPass" type="password" autocomplete="off">
+    <div class="row"><button id="btnWifi" class="primary" type="button" data-need data-t="btnWifi"></button></div>
+  </section>
+
+  <section class="card" id="cardMqtt">
+    <h2 data-t="hMqtt"></h2>
+    <p class="hint" data-t="hintMqtt"></p>
+    <label for="mqttHost" data-t="lblMqttHost"></label>
+    <input id="mqttHost" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="broker.example.com">
+    <div class="grid2">
+      <div><label for="mqttPort" data-t="lblMqttPort"></label><input id="mqttPort" inputmode="numeric" value="1883"></div>
+      <div><label for="mqttInterval" data-t="lblMqttInterval"></label><input id="mqttInterval" inputmode="numeric" value="5"></div>
+    </div>
+    <label class="check"><input id="mqttTls" type="checkbox"><span data-t="lblMqttTls"></span></label>
+    <p class="hint" data-t="hintCa"></p>
+    <label for="mqttCid" data-t="lblMqttCid"></label>
+    <input id="mqttCid" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="grid2">
+      <div><label for="mqttUser" data-t="lblMqttUser"></label><input id="mqttUser" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div><label for="mqttPass" data-t="lblMqttPass"></label><input id="mqttPass" type="password" autocomplete="new-password"></div>
+    </div>
+    <div class="row">
+      <button id="btnMqttRead" type="button" data-need data-t="btnMqttRead"></button>
+      <button id="btnMqttSave" type="button" data-need data-t="btnMqttSave"></button>
+      <button id="btnMqttReboot" class="primary" type="button" data-need data-t="btnMqttReboot"></button>
+    </div>
+    <div id="mqttState" class="pre"></div>
+  </section>
+
+  <section class="card">
+    <h2 data-t="hActions"></h2>
+    <div class="row">
+      <button id="btnLocate" type="button" data-need data-t="btnLocate"></button>
+      <button id="btnHttpOn" type="button" data-need data-t="btnHttpOn"></button>
+      <button id="btnHttpOff" type="button" data-need data-t="btnHttpOff"></button>
+      <button id="btnModbusTcp" type="button" data-need data-t="btnModbusTcp"></button>
+      <button id="btnRestart" type="button" data-need data-t="btnRestart"></button>
+      <button id="btnReset" class="danger" type="button" data-need data-t="btnReset"></button>
+    </div>
+    <p class="hint" data-t="hintActions"></p>
+  </section>
+
+  <details>
+    <summary data-t="hBlePw"></summary>
+    <p class="hint" data-t="hintBlePw"></p>
+    <label for="oldPw" data-t="lblOldPw"></label><input id="oldPw" type="password" autocomplete="off">
+    <label for="newPw" data-t="lblNewPw"></label><input id="newPw" type="password" autocomplete="new-password" maxlength="16">
+    <label for="newPw2" data-t="lblNewPw2"></label><input id="newPw2" type="password" autocomplete="new-password" maxlength="16">
+    <div class="row"><button id="btnBlePw" type="button" data-need data-t="btnBlePw"></button></div>
+  </details>
+
+  <details>
+    <summary data-t="hModbus"></summary>
+    <label for="mbBaud" data-t="lblBaud"></label>
+    <select id="mbBaud"><option>1200</option><option>2400</option><option>4800</option><option selected>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select>
+    <label for="mbParity" data-t="lblParity"></label>
+    <select id="mbParity"><option value="0">N81</option><option value="1">E81</option><option value="2">O81</option><option value="3">N82</option></select>
+    <label for="mbAddr" data-t="lblAddr"></label>
+    <input id="mbAddr" inputmode="numeric" value="1">
+    <div class="row"><button id="btnModbus" type="button" data-need data-t="btnModbus"></button></div>
+  </details>
+
+  <section class="card">
+    <h2 data-t="hMeter"></h2>
+    <div class="row"><button id="btnMeter" type="button" data-need data-t="btnMeter"></button></div>
+    <table><tbody id="meterRows"></tbody></table>
+  </section>
+
+  <details>
+    <summary data-t="hAdvanced"></summary>
+    <p class="hint" data-t="hintCustom"></p>
+    <textarea id="custom" rows="3" placeholder='{"cmd":"getFunctionMap"}' spellcheck="false"></textarea>
+    <div class="row">
+      <button id="btnSend" type="button" data-need data-t="btnSend"></button>
+      <button id="btnClear" type="button" data-t="btnClear"></button>
+    </div>
+    <div id="log"></div>
+  </details>
+</div>
+
+<script>(()=>{var n=r=>document.getElementById(r),T=r=>new Promise(c=>setTimeout(c,r)),R=new TextEncoder,i=r=>r,p={appTitle:"MyPowerLink Wi-Fi Energy Meter Setup",subPlain:"For Basic / Basic+ models (Bluetooth service A002)",subSecured:"For Lite / Pro models (Bluetooth service A003, encrypted)",hConnect:"Connect",lblBlePass:"Bluetooth password",phBlePass:"Factory password: see the leaflet",lblPin:"Pairing code (11 digits) or PIN (8 digits)",phPin:"See the device label",hintPin:"Needed for the first connection. Paired devices resume automatically.",lblSn:"Serial number (optional, read from the Bluetooth name)",lblShowAll:"Show all nearby Bluetooth devices (if the meter is not listed)",lblAutoRe:"Reconnect automatically after the device restarts",btnConnect:"Select device and connect",btnDisconnect:"Disconnect",btnForget:"Forget saved pairings",hStatus:"Device status",sName:"Name",sSn:"Serial number",sBle:"Bluetooth",sWifi:"Wi-Fi / IP",sFeat:"Enabled features",btnRefresh:"Refresh",hWifi:"Wi-Fi setup",hintWifi:"2.4 GHz networks only.",btnScan:"Scan for Wi-Fi",lblSsid:"Network name (SSID)",lblWifiPass:"Wi-Fi password (router password)",lblKeepBle:"Keep Bluetooth on after Wi-Fi connects (needed to change settings later from this page)",btnWifi:"Send to meter",hMqtt:"MQTT settings",hintMqtt:"All seven fields are required, 1–63 bytes each, without the | character. If the broker needs no login, enter any non-empty user name and password.",lblMqttHost:"Broker host",lblMqttPort:"Port",lblMqttTls:"Use TLS (MQTTS)",lblMqttCid:"Client ID",lblMqttUser:"User name",lblMqttPass:"Password",lblMqttInterval:"Publish interval (seconds)",hintCa:"For a broker with a private certificate, first upload its CA certificate over the device HTTP interface; see the MQTT guide.",btnMqttRead:"Read current settings",btnMqttSave:"Save only",btnMqttReboot:"Save and restart",hActions:"Device actions",btnLocate:"Locate (blink LED)",btnHttpOn:"Enable HTTP",btnHttpOff:"Disable HTTP",btnModbusTcp:"Enable Modbus TCP",btnRestart:"Restart",btnReset:"Factory reset",hintActions:"Restart the device after enabling a feature.",hBlePw:"Change Bluetooth password",hintBlePw:"Change the factory password on first use. Up to 16 characters.",lblOldPw:"Current password",lblNewPw:"New password",lblNewPw2:"Repeat new password",btnBlePw:"Change password",hModbus:"Modbus RTU (RS485)",lblBaud:"Baud rate",lblParity:"Parity / stop bits",lblAddr:"Slave address (1–247)",btnModbus:"Apply RS485 settings",hMeter:"Readings",btnMeter:"Read",noData:"No data yet",hAdvanced:"Advanced: custom command and log",hintCustom:"Enter one JSON command. See the developer documentation for the command list.",btnSend:"Send",btnClear:"Clear log",switchPage:"Open the page for other models"},J={IP:"IP / Wi-Fi state",RSSI:"Signal dBm",FW:"Firmware",SN:"Serial number",TP:"Product type",V:"Voltage V",I:"Current A",P:"Active power kW",PF:"Power factor",F:"Frequency Hz",FE:"Forward energy kWh",RE:"Reverse energy kWh"},se={V:"Voltage V",I:"Current A",P:"Power kW",PF:"Power factor",FE:"Forward energy kWh",RE:"Reverse energy kWh"},$={1:"Single-phase SPM01",2:"Single-phase SDM01_1PN",3:"Three-phase SPM02",4:"Three-phase SDM01_3PN",5:"Two-channel SDM02"},ce=[[7,"HTTP"],[9,"MQTT"],[15,"Modbus TCP"],[14,"TLS"],[11,"WebSocket"]],V={"-4":"Timeout","-3":"Connection lost","-2":"TCP/TLS failed","-1":"Disconnected or not enabled",0:"Connected",1:"Protocol rejected",2:"Client ID rejected",3:"Broker unavailable",4:"Bad user name or password",5:"Not authorized"};function j(r){let c=String(r??"");if(c.includes("."))return i("Online ")+c;let o={"-1":"Connecting",0:"Idle",1:"Network not found",3:"Associated, waiting for IP",4:"Connect failed (check password)",5:"Connection lost",6:"Disconnected"};return o[c]?o[c]:c?i("State ")+c:"—"}var le=new Set(["pas","pass","old","new","newpas","password","MPS","auth"]);function E(r){if(!r||typeof r!="object")return r;if(Array.isArray(r))return r.map(E);let c={};for(let[o,l]of Object.entries(r))if(le.has(o)&&l!=="")c[o]="******";else if(o==="data"&&typeof l=="string"&&/^(mqtt|mqtr)$/.test(r.cmd||"")){let d=l.split("|");d.length>=7&&d.splice(6,d.length-6,"******"),c[o]=d.join("|")}else c[o]=E(l);return c}function g(r,c){let o=n("log"),l=document.createElement("div");c&&(l.className=c),l.textContent=`[${new Date().toLocaleTimeString()}] ${typeof r=="string"?r:JSON.stringify(E(r))}`,o.appendChild(l),o.scrollTop=o.scrollHeight}function _(r){let c=r.kind==="secured",o={device:null,ready:!1,busy:!1,reconnecting:!1,name:"",sn:"",ble:"Not connected",ip:null,ssid:"",features:null,snapshot:null,mqtt:null},l=Promise.resolve(),d=null;function u(e,t,a){d={en:e,cls:t,link:a},A()}function A(){let e=n("notice");if(e.textContent="",e.hidden=!d,!!d&&(e.className="notice "+(d.cls||""),e.append(d.en),d.link)){let t=document.createElement("a");t.href=d.link,t.textContent=" "+p.switchPage,e.append(t)}}function X(){document.documentElement.lang="en",document.title=p.appTitle,document.querySelectorAll("[data-t]").forEach(e=>{e.textContent=p[e.dataset.t]}),document.querySelectorAll("[data-ph]").forEach(e=>{e.placeholder=p[e.dataset.ph]}),P(),x(),D(),A()}function P(){n("sName").textContent=o.name||"—",n("sSn").textContent=o.sn||"—",n("sBle").textContent=o.ble,n("sBle").className=o.ready?"ok":"";let e=o.ip==null?"—":j(o.ip);n("sWifi").textContent=o.ssid?`${e} · ${o.ssid}`:e;let t="—";if(o.features!=null){let a=ce.filter(([s])=>o.features>>s&1).map(([,s])=>s);t=a.length?a.join(", "):"None"}n("sFeat").textContent=t}function x(){let e=n("meterRows");e.textContent="";let t=o.snapshot;if(!t){let s=e.insertRow().insertCell();s.colSpan=2,s.className="muted",s.textContent=p.noData;return}for(let[a,s]of Object.entries(t)){if(typeof s=="object")continue;let h=/^(PF|FE|RE|V|I|P)([XYZ])$/.exec(a),b=a;J[a]?b=J[a]:h&&(b=`${se[h[1]]} (${h[2]})`);let w=String(s);a==="IP"&&(w=j(w)),a==="TP"&&$[w]&&(w=$[w]);let S=e.insertRow();S.insertCell().textContent=b,S.insertCell().textContent=w}}function D(){let e=n("mqttState");if(e.textContent="",!o.mqtt)return;let t=o.mqtt,a=[];t.MF!==void 0&&V[String(t.MF)]&&a.push(i("State: ")+V[String(t.MF)]),[["TP","Data topic"],["TC","Command topic"],["TR","Response topic"],["TM","Metadata topic"]].forEach(([s,h])=>{t[s]&&a.push(h+": "+t[s])}),e.textContent=a.join(`
+`)}function C(){let e=o.ready&&!o.busy;document.querySelectorAll("[data-need]").forEach(t=>{t.disabled=!e}),n("btnConnect").disabled=o.busy||!!o.device?.gatt?.connected,n("btnDisconnect").disabled=!o.device?.gatt?.connected&&!o.reconnecting}function f(e){return l=l.then(async()=>{o.busy=!0,C();try{await e()}catch(t){let a=t&&t.message?t.message:String(t);g(a,"bad"),u("Failed: "+a,"bad")}finally{o.busy=!1,C()}}),l}async function m(e,t){g("→ "+JSON.stringify(E(e)));let a=await r.rpc(e,t);if(g("← "+JSON.stringify(E(a)),a.ok?"ok":"bad"),a.event==="pas")throw o.ble="Connected, locked",P(),new Error(i("Device is locked. Disconnect and reconnect with the correct Bluetooth password."));return a}function v(e){if(!e.ok)throw new Error(i("Device replied: ")+(e.msg||"")+(e.code?` (${e.code})`:""));return e}async function F(){v(await m(r.readCommand,8e3));let e=await r.read();if(g("read "+JSON.stringify(E(e))),e.ok===!1)throw new Error(e.msg||"read failed");return o.snapshot=e,e.SN&&(o.sn=String(e.SN)),e.IP!==void 0&&(o.ip=e.IP),P(),x(),e}async function H(e){let t=v(await m({cmd:"model",type:1})).d||{},a=v(await m({cmd:"mqttdata"})).d||{};if(o.mqtt=a,t.WN&&(o.ssid=String(t.WN)),t.MAD){let s=/^\s*(\d+)\s*\/\s*(\d+)\s*\/\s*([NEO]8[12])/.exec(t.MAD);s&&(n("mbAddr").value=s[1],n("mbBaud").value=s[2],n("mbParity").value=String({N81:0,E81:1,O81:2,N82:3}[s[3]]))}(e||t.MH)&&(t.MH&&(n("mqttHost").value=t.MH,n("mqttTls").checked=!!t.MS,t.MP&&(n("mqttPort").value=t.MP),t.MI&&(n("mqttInterval").value=Math.max(1,Math.round(t.MI/1e3))),n("mqttUser").value=a.MU||""),t.MC&&(n("mqttCid").value=t.MC)),n("mqttCid").value||(n("mqttCid").value=o.name),P(),D()}async function I(){let e=await m({cmd:"getFunctionMap"});e.ok&&(o.features=Number((e.d||{}).functionMap)),await H(!1),await F()}async function L(){o.ble="Connecting…",P(),await r.open(o.device,{password:n("blePass")?n("blePass").value:"",pin:n("pin")?n("pin").value:"",sn:n("sn")?n("sn").value:""}),o.ready=!0,o.ble=c?"Connected (encrypted)":"Connected, unlocked",d=null,A(),P()}function N(){o.ready=!1,o.ble="Disconnected",P(),C()}let y=!1;async function Z(){if(!o.reconnecting){o.reconnecting=!0,C();for(let e=1;e<=12&&y&&n("autoRe").checked&&(await T(e===1?4e3:2500),!!y);e++){g(i("Reconnecting ")+e+"/12");let t=!1;if(await(l=l.then(async()=>{try{o.busy=!0,await L(),t=!0,await I(),u("Reconnected.","ok")}catch(a){g(String(a.message||a),"bad"),t||N()}finally{o.busy=!1,C()}})),t)break}o.reconnecting=!1,!o.ready&&y&&u("Could not reconnect. Use “Select device and connect”.","warn"),C()}}function W(){r.reset();let e=o.ready;N(),g(i("Bluetooth disconnected"),"bad"),e&&y&&n("autoRe").checked&&Z()}async function ee(){if(!navigator.bluetooth)throw new Error(i("This browser does not support Web Bluetooth."));let e;try{e=await navigator.bluetooth.requestDevice(n("showAll").checked?{acceptAllDevices:!0,optionalServices:[r.service]}:{filters:[{namePrefix:"SDM"},{namePrefix:"SPM"}],optionalServices:[r.service]})}catch(t){if(t.name==="NotFoundError"){g(i("No device selected"));return}throw t}o.device&&o.device!==e&&o.device.removeEventListener("gattserverdisconnected",W),Object.assign(o,{device:e,name:e.name||"",sn:"",ip:null,ssid:"",features:null,snapshot:null,mqtt:null}),["ssid","wifiPass","mqttHost","mqttCid","mqttUser","mqttPass"].forEach(t=>{n(t).value=""}),n("wifiList").textContent="",x(),D(),e.removeEventListener("gattserverdisconnected",W),e.addEventListener("gattserverdisconnected",W),y=!1;try{await L()}catch(t){try{e.gatt.disconnect()}catch{}if(N(),t.wrongService){u("This device is not a model supported by this page.","warn",r.otherPage);return}throw t}y=!0,await I()}function te(){y=!1,o.device?.gatt?.connected&&o.device.gatt.disconnect(),r.reset(),N()}function ne(){let t=[["mqttHost",p.lblMqttHost],["mqttCid",p.lblMqttCid],null,["mqttPort",p.lblMqttPort],["mqttInterval",p.lblMqttInterval],["mqttUser",p.lblMqttUser],["mqttPass",p.lblMqttPass]].map(s=>{if(!s)return n("mqttTls").checked?"1":"0";let[h,b]=s,w=h==="mqttPass"?n(h).value:n(h).value.trim(),S=R.encode(w).length;if(S<1||S>63||w.includes("|"))throw new Error(`"${b}" must be 1-63 bytes without |`);return w}),a=Number(t[3]);if(!/^\d+$/.test(t[3])||a<1||a>65535)throw new Error(i("Port must be 1–65535"));if(!/^\d+$/.test(t[4])||Number(t[4])<1)throw new Error(i("Interval must be a whole number of seconds, at least 1"));return t.join("|")}async function U(e){let t={cmd:e,data:ne()};if(r.wireSize(t)>512)throw new Error(i("Settings are too long for one Bluetooth write (512 bytes). Shorten the host, client ID or credentials."));v(await m(t,15e3)),u(e==="mqtr"?"MQTT settings saved. The device is restarting.":"MQTT settings saved. Restart the device to apply.","ok")}async function oe(){let e=n("ssid").value,t=n("wifiPass").value;if(!e)throw new Error(i("Enter the network name"));if(R.encode(e).length>64||R.encode(t).length>64)throw new Error(i("SSID and password are limited to 64 bytes"));let a={cmd:"wifi",ssid:e,pass:t};c&&(a.enableble=n("keepBle").checked),v(await m(a,25e3)),o.ssid=e,u("Accepted. The meter is joining the router…");for(let s=0;s<15;s++){await T(2e3);let h=await F();if(String(h.IP).includes(".")){u("Connected. Device IP: "+h.IP,"ok");return}}u("No IP after 30 seconds. Check the password and signal (2.4 GHz only) and try again.","warn")}async function ae(){v(await m({cmd:"wifiscan"}));let e;for(let a=0;a<4&&(await T(a?2500:4e3),e=await m({cmd:"getwifilist"}),!(e.ok||e.code!==1044));a++);v(e);let t=n("wifiList");t.textContent="",String((e.d||{}).list||"").split(",").filter(Boolean).forEach(a=>{let s=a.lastIndexOf("|"),h=s<0?a:a.slice(0,s),b=document.createElement("button");b.type="button",b.className="wifi-item";let w=document.createElement("span");w.textContent=h;let S=document.createElement("span");S.className="muted",S.textContent=s<0?"":a.slice(s+1)+" dBm",b.append(w,S),b.onclick=()=>{n("ssid").value=h},t.append(b)})}async function k(e,t){v(await m(e)),u(t,"ok")}async function re(){let e=n("oldPw").value,t=n("newPw").value;if(!e||!t)throw new Error(i("Enter the current and new password"));if(t!==n("newPw2").value)throw new Error(i("The new passwords do not match"));if(R.encode(t).length>16)throw new Error(i("New password is limited to 16 characters"));v(await m({cmd:"blepassword",old:e,new:t})),n("blePass").value=t,["oldPw","newPw","newPw2"].forEach(a=>{n(a).value=""}),u("Bluetooth password changed. Keep a record of it.","ok")}async function ie(){let e;try{e=JSON.parse(n("custom").value)}catch{throw new Error(i("Not valid JSON"))}if(!e||typeof e!="object"||Array.isArray(e)||typeof e.cmd!="string")throw new Error(i("A JSON object with cmd is required"));if(e.cmd==="checkota"||e.cmd==="startota"&&!String(e.url||"").trim())throw new Error(i("Use startota with the firmware url provided by your supplier."));if(r.wireSize(e)>512)throw new Error(i("Command exceeds 512 bytes"));await m(e,25e3)}n("btnConnect").onclick=()=>f(ee),n("btnDisconnect").onclick=te,c?n("btnForget").onclick=()=>{r.forget(),u("Saved pairings removed from this browser.","ok")}:n("btnBlePw").onclick=()=>f(re),n("btnRefresh").onclick=()=>f(I),n("btnScan").onclick=()=>f(ae),n("btnWifi").onclick=()=>f(oe),n("btnMqttRead").onclick=()=>f(()=>H(!0)),n("btnMqttSave").onclick=()=>f(()=>U("mqtt")),n("btnMqttReboot").onclick=()=>f(()=>U("mqtr")),n("mqttTls").onchange=()=>{let e=n("mqttPort");n("mqttTls").checked&&e.value==="1883"?e.value="8883":!n("mqttTls").checked&&e.value==="8883"&&(e.value="1883")},n("btnLocate").onclick=()=>f(()=>k({cmd:"location"},"The LED is blinking.")),n("btnHttpOn").onclick=()=>f(()=>k({cmd:"enablehttp",enable:!0},"HTTP enabled. Restart to apply.")),n("btnHttpOff").onclick=()=>f(()=>k({cmd:"enablehttp",enable:!1},"HTTP disabled.")),n("btnModbusTcp").onclick=()=>f(()=>k({cmd:"enablemodbustcp",enable:!0},"Modbus TCP enabled. Restart to apply.")),n("btnRestart").onclick=()=>f(()=>k({cmd:"restart"},"The device is restarting.")),n("btnReset").onclick=()=>{confirm(i("Factory reset erases all settings and restarts. Continue?"))&&f(async()=>{await k({cmd:"reset"},"Factory reset done. The device is restarting."),y=!1,c&&r.forget(o.sn)})},n("btnModbus").onclick=()=>f(()=>{let e=Number(n("mbBaud").value),t=Number(n("mbAddr").value),a=Number(n("mbParity").value);if(!Number.isInteger(t)||t<1||t>247)throw new Error(i("Address must be 1–247"));return k({cmd:"modbus",baud:e,parityStop:a,address:t},"RS485 settings applied.")}),n("btnMeter").onclick=()=>f(F),n("btnSend").onclick=()=>f(ie),n("btnClear").onclick=()=>{n("log").textContent=""},window.isSecureContext?navigator.bluetooth||u("Web Bluetooth is not available. Use Chrome or Edge on Android or a computer.","warn"):u("Open this page over HTTPS (or localhost); the browser blocks Bluetooth otherwise.","warn"),X(),C()}var z="0000a002-0000-1000-8000-00805f9b34fb",de="0000c303-0000-1000-8000-00805f9b34fb",ue="0000c304-0000-1000-8000-00805f9b34fb",fe="0000c305-0000-1000-8000-00805f9b34fb",Y=new TextEncoder,G=new TextDecoder,q=null,O=null,M=null,B=[];function Q(r){let c=G.decode(r.target.value);try{B.push(JSON.parse(c))}catch{g("notify: non-JSON data ignored","bad")}}async function K(r,c=12e3){if(!q)throw new Error(i("Not connected"));B=[],await q.writeValueWithResponse(Y.encode(JSON.stringify(r)));let o=Date.now()+c;for(;Date.now()<o;){let l=B.findIndex(d=>d.event===r.cmd||d.event==="pas");if(l>=0)return B.splice(l,1)[0];if(!q)throw new Error(i("Connection lost"));await T(60)}throw new Error(i("Timed out waiting for: ")+r.cmd)}var he={kind:"plain",service:z,otherPage:"ble-secured.html",readCommand:{cmd:"read",continue:!0},rpc:K,wireSize:r=>Y.encode(JSON.stringify(r)).length,async read(){return JSON.parse(G.decode(await O.readValue()))},reset(){q=null,O=null,M?.removeEventListener("characteristicvaluechanged",Q),M=null},async open(r,{password:c}){if(!c)throw new Error(i("Enter the Bluetooth password"));this.reset();let o=await r.gatt.connect(),l;try{l=await o.getPrimaryService(z)}catch(u){throw u.name==="NotFoundError"&&(u.wrongService=!0),u}q=await l.getCharacteristic(de),O=await l.getCharacteristic(ue),M=await l.getCharacteristic(fe),M.addEventListener("characteristicvaluechanged",Q),await M.startNotifications();let d=await K({cmd:"pass",pas:c,continue:!0},8e3);if(!d.ok)throw new Error(i("Unlock failed, check the Bluetooth password (")+(d.msg||"")+i(")"))}};_(he);})();
+</script>
+</body>
+</html>

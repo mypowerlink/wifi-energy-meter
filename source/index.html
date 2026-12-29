@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyPowerLink Wi-Fi Energy Meter Setup</title>
+<link rel="icon" href="data:,">
+<style>/*STYLE*/
+a.pick { display: block; text-decoration: none; color: inherit; }
+a.pick:hover { border-color: var(--accent); }
+a.pick strong { display: block; color: var(--accent); margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>MyPowerLink Wi-Fi Energy Meter Setup</h1>
+      <p>Bluetooth setup for Basic, Basic+, Lite and Pro</p>
+    </div>
+  </header>
+  <a class="card pick" href="ble-plain.html">
+    <strong>Basic / Basic+</strong>
+    Bluetooth service A002. Connect with the Bluetooth password.
+  </a>
+  <a class="card pick" href="ble-secured.html">
+    <strong>Lite / Pro</strong>
+    Bluetooth service A003. Connect with the pairing code on the label (encrypted).
+  </a>
+  <div class="card">
+    <p>Use Chrome or Edge on Android or a computer, over HTTPS. iPhone / iPad are not supported.</p>
+    <p class="hint">Not sure which model? Try either page; it tells you if you need the other one.</p>
+  </div>
+</div>
+</body>
+</html>

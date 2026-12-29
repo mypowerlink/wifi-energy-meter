@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>MyPowerLink Wi-Fi Energy Meter Setup</title>
+<link rel="icon" href="data:,">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 data-t="appTitle"></h1>
+      <p data-t="/*SUB*/"></p>
+      <p><a href="index.html" data-t="switchPage"></a></p>
+    </div>
+  </header>
+  <div id="notice" class="notice" role="status" hidden></div>
+
+  <section class="card">
+    <h2 data-t="hConnect"></h2>
+<!--plain-->
+    <label for="blePass" data-t="lblBlePass"></label>
+    <input id="blePass" type="password" autocomplete="off" data-ph="phBlePass">
+<!--/plain-->
+<!--secured-->
+    <label for="pin" data-t="lblPin"></label>
+    <input id="pin" inputmode="numeric" autocomplete="off" data-ph="phPin">
+    <p class="hint" data-t="hintPin"></p>
+    <label for="sn" data-t="lblSn"></label>
+    <input id="sn" autocomplete="off">
+<!--/secured-->
+    <label class="check"><input id="showAll" type="checkbox" /*SHOWALL*/><span data-t="lblShowAll"></span></label>
+    <label class="check"><input id="autoRe" type="checkbox" checked><span data-t="lblAutoRe"></span></label>
+    <div class="row">
+      <button id="btnConnect" class="primary" type="button" data-t="btnConnect"></button>
+      <button id="btnDisconnect" type="button" data-t="btnDisconnect"></button>
+<!--secured-->
+      <button id="btnForget" type="button" data-t="btnForget"></button>
+<!--/secured-->
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-t="hStatus"></h2>
+    <dl>
+      <dt data-t="sName"></dt><dd id="sName"></dd>
+      <dt data-t="sSn"></dt><dd id="sSn"></dd>
+      <dt data-t="sBle"></dt><dd id="sBle"></dd>
+      <dt data-t="sWifi"></dt><dd id="sWifi"></dd>
+      <dt data-t="sFeat"></dt><dd id="sFeat"></dd>
+    </dl>
+    <div class="row"><button id="btnRefresh" type="button" data-need data-t="btnRefresh"></button></div>
+  </section>
+
+  <section class="card" id="cardWifi">
+    <h2 data-t="hWifi"></h2>
+    <p class="hint" data-t="hintWifi"></p>
+    <div class="row"><button id="btnScan" type="button" data-need data-t="btnScan"></button></div>
+    <div id="wifiList"></div>
+    <label for="ssid" data-t="lblSsid"></label>
+    <input id="ssid" autocomplete="off">
+    <label for="wifiPass" data-t="lblWifiPass"></label>
+    <input id="wifiPass" type="password" autocomplete="off">
+<!--secured-->
+    <label class="check"><input id="keepBle" type="checkbox" checked><span data-t="lblKeepBle"></span></label>
+<!--/secured-->
+    <div class="row"><button id="btnWifi" class="primary" type="button" data-need data-t="btnWifi"></button></div>
+  </section>
+
+  <section class="card" id="cardMqtt">
+    <h2 data-t="hMqtt"></h2>
+    <p class="hint" data-t="hintMqtt"></p>
+    <label for="mqttHost" data-t="lblMqttHost"></label>
+    <input id="mqttHost" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="broker.example.com">
+    <div class="grid2">
+      <div><label for="mqttPort" data-t="lblMqttPort"></label><input id="mqttPort" inputmode="numeric" value="1883"></div>
+      <div><label for="mqttInterval" data-t="lblMqttInterval"></label><input id="mqttInterval" inputmode="numeric" value="5"></div>
+    </div>
+    <label class="check"><input id="mqttTls" type="checkbox"><span data-t="lblMqttTls"></span></label>
+    <p class="hint" data-t="hintCa"></p>
+    <label for="mqttCid" data-t="lblMqttCid"></label>
+    <input id="mqttCid" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="grid2">
+      <div><label for="mqttUser" data-t="lblMqttUser"></label><input id="mqttUser" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div><label for="mqttPass" data-t="lblMqttPass"></label><input id="mqttPass" type="password" autocomplete="new-password"></div>
+    </div>
+    <div class="row">
+      <button id="btnMqttRead" type="button" data-need data-t="btnMqttRead"></button>
+      <button id="btnMqttSave" type="button" data-need data-t="btnMqttSave"></button>
+      <button id="btnMqttReboot" class="primary" type="button" data-need data-t="btnMqttReboot"></button>
+    </div>
+    <div id="mqttState" class="pre"></div>
+  </section>
+
+  <section class="card">
+    <h2 data-t="hActions"></h2>
+    <div class="row">
+      <button id="btnLocate" type="button" data-need data-t="btnLocate"></button>
+      <button id="btnHttpOn" type="button" data-need data-t="btnHttpOn"></button>
+      <button id="btnHttpOff" type="button" data-need data-t="btnHttpOff"></button>
+      <button id="btnModbusTcp" type="button" data-need data-t="btnModbusTcp"></button>
+      <button id="btnRestart" type="button" data-need data-t="btnRestart"></button>
+      <button id="btnReset" class="danger" type="button" data-need data-t="btnReset"></button>
+    </div>
+    <p class="hint" data-t="hintActions"></p>
+  </section>
+
+<!--plain-->
+  <details>
+    <summary data-t="hBlePw"></summary>
+    <p class="hint" data-t="hintBlePw"></p>
+    <label for="oldPw" data-t="lblOldPw"></label><input id="oldPw" type="password" autocomplete="off">
+    <label for="newPw" data-t="lblNewPw"></label><input id="newPw" type="password" autocomplete="new-password" maxlength="16">
+    <label for="newPw2" data-t="lblNewPw2"></label><input id="newPw2" type="password" autocomplete="new-password" maxlength="16">
+    <div class="row"><button id="btnBlePw" type="button" data-need data-t="btnBlePw"></button></div>
+  </details>
+<!--/plain-->
+
+  <details>
+    <summary data-t="hModbus"></summary>
+    <label for="mbBaud" data-t="lblBaud"></label>
+    <select id="mbBaud"><option>1200</option><option>2400</option><option>4800</option><option selected>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select>
+    <label for="mbParity" data-t="lblParity"></label>
+    <select id="mbParity"><option value="0">N81</option><option value="1">E81</option><option value="2">O81</option><option value="3">N82</option></select>
+    <label for="mbAddr" data-t="lblAddr"></label>
+    <input id="mbAddr" inputmode="numeric" value="1">
+    <div class="row"><button id="btnModbus" type="button" data-need data-t="btnModbus"></button></div>
+  </details>
+
+  <section class="card">
+    <h2 data-t="hMeter"></h2>
+    <div class="row"><button id="btnMeter" type="button" data-need data-t="btnMeter"></button></div>
+    <table><tbody id="meterRows"></tbody></table>
+  </section>
+
+  <details>
+    <summary data-t="hAdvanced"></summary>
+    <p class="hint" data-t="hintCustom"></p>
+    <textarea id="custom" rows="3" placeholder='{"cmd":"getFunctionMap"}' spellcheck="false"></textarea>
+    <div class="row">
+      <button id="btnSend" type="button" data-need data-t="btnSend"></button>
+      <button id="btnClear" type="button" data-t="btnClear"></button>
+    </div>
+    <div id="log"></div>
+  </details>
+</div>
+<!--NOTICE-->
+<script>/*SCRIPT*/</script>
+</body>
+</html>
